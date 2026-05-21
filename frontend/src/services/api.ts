@@ -12,8 +12,12 @@ async function request(path: string, options: RequestInit = {}): Promise<Respons
     ...(options.headers as Record<string, string> || {}),
   }
   if (token) {
-    headers["Authorization"] = `Bearer ${token}`
     headers["X-Auth-Token"] = token
+    // Only set Authorization header on localhost (no tunnel proxy conflict)
+    const isLocalhost = typeof window !== "undefined" && window.location.hostname === "localhost"
+    if (isLocalhost) {
+      headers["Authorization"] = `Bearer ${token}`
+    }
   }
   const res = await fetch(`${API_URL}${path}`, { ...options, headers })
   if (res.status === 401) {
